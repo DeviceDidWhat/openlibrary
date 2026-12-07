@@ -20,10 +20,18 @@ QUERY_PARSER_TESTS = {
         "food rules author:pollan",
         "food rules author_name:pollan",
     ),
-    "Invalid dashes": (
+    "Trailing spaced dash": (
         "foo foo bar -",
-        "foo foo bar \\-",
+        "foo foo bar",
     ),
+    "Spaced dash between words": (
+        "Sinhalese - English Dictionary",
+        "Sinhalese English Dictionary",
+    ),
+    "Leading spaced dash": ("- English Dictionary", "English Dictionary"),
+    "Spaced double dash": ("foo -- bar", "foo bar"),
+    "Attached dash still excludes": ("Sinhalese -English", "Sinhalese -English"),
+    "Dash before a field still excludes": ("foo - bar -title:baz", "foo bar -alternative_title:baz"),
     "Field aliases": (
         "title:food rules by:pollan",
         "alternative_title:(food rules) author_name:pollan",
@@ -268,6 +276,6 @@ def test_build_q_from_params_skips_blank_values():
     assert WorkSearchScheme().build_q_from_params({"title": "", "isbn": " ", "subject": ["", "Fiction"]}) == "subject:(Fiction)"
 
 
-@pytest.mark.parametrize("query", ["   ", "\t\n "])
+@pytest.mark.parametrize("query", ["   ", "\t\n ", "-", " - -- "])
 def test_process_user_query_blank(query):
     assert WorkSearchScheme().process_user_query(query) == ""

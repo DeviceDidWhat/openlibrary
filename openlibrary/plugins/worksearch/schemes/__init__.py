@@ -1,4 +1,5 @@
 import logging
+import re
 import typing
 from collections.abc import Callable
 from types import MappingProxyType
@@ -107,7 +108,10 @@ class SearchScheme:
         if q_param == "*:*":
             # This is a special solr syntax; don't process
             return q_param
-        if not q_param.strip():
+        # A "-" standing alone, as in "Sinhalese - English", is punctuation: the
+        # exclusion operator is written against its term ("-English", "-isbn:...").
+        q_param = re.sub(r"(?<!\S)-+(?:\s+|$)", "", q_param).strip()
+        if not q_param:
             return ""
 
         try:
